@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliding Puzzle - Challenge Yourself!</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+
+        html {
+            --s: 100px;
+            /* pattern size */
+            --c1: #C3CCAF;
+            --c2: #67434F;
+
+            --_s: calc(2 * var(--s)) calc(2 * var(--s));
+            --_g: var(--_s) conic-gradient(at 40% 40%, #0000 75%, var(--c1) 0);
+            --_p: var(--_s) conic-gradient(at 20% 20%, #0000 75%, var(--c2) 0);
+
+            background:
+                calc(.9 * var(--s)) calc(.9 * var(--s)) / var(--_p),
+                calc(-.1 * var(--s)) calc(-.1 * var(--s)) / var(--_p),
+                calc(.7 * var(--s)) calc(.7 * var(--s)) / var(--_g),
+                calc(-.3 * var(--s)) calc(-.3 * var(--s)) / var(--_g),
+                conic-gradient(from 90deg at 20% 20%, var(--c2) 25%, var(--c1) 0) 0 0 / var(--s) var(--s);
+
+            animation: m 3s infinite;
+        }
+
+        @keyframes m {
+            0% {
+                background-position:
+                    calc(.9 * var(--s)) calc(.9 * var(--s)),
+                    calc(-.1 * var(--s)) calc(-.1 * var(--s)),
+                    calc(.7 * var(--s)) calc(.7 * var(--s)),
+                    calc(-.3 * var(--s)) calc(-.3 * var(--s)), 0 0;
+            }
+
+            25% {
+                background-position:
+                    calc(1.9 * var(--s)) calc(.9 * var(--s)),
+                    calc(-1.1 * var(--s)) calc(-.1 * var(--s)),
+                    calc(1.7 * var(--s)) calc(.7 * var(--s)),
+                    calc(-1.3 * var(--s)) calc(-.3 * var(--s)), 0 0;
+            }
+
+            50% {
+                background-position:
+                    calc(1.9 * var(--s)) calc(-.1 * var(--s)),
+                    calc(-1.1 * var(--s)) calc(.9 * var(--s)),
+                    calc(1.7 * var(--s)) calc(-.3 * var(--s)),
+                    calc(-1.3 * var(--s)) calc(.7 * var(--s)), 0 0;
+            }
+
+            75% {
+                background-position:
+                    calc(2.9 * var(--s)) calc(-.1 * var(--s)),
+                    calc(-2.1 * var(--s)) calc(.9 * var(--s)),
+                    calc(2.7 * var(--s)) calc(-.3 * var(--s)),
+                    calc(-2.3 * var(--s)) calc(.7 * var(--s)), 0 0;
+            }
+
+            100% {
+                background-position:
+                    calc(2.9 * var(--s)) calc(-1.1 * var(--s)),
+                    calc(-2.1 * var(--s)) calc(1.9 * var(--s)),
+                    calc(2.7 * var(--s)) calc(-1.3 * var(--s)),
+                    calc(-2.3 * var(--s)) calc(1.7 * var(--s)), 0 0;
+            }
+        }
+
+
+
+        body {
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        h1 {
+            color: white;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1::after {
+            content: '🧩';
+            margin-left: 15px;
+        }
+
+        .bevelBox {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(14px);
+        }
+
+
+        #puzzle {
+            width: 600px;
+            height: 600px;
+            position: relative;
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            box-shadow: inset 0 4px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .tile {
+            width: 199px;
+            height: 199px;
+            background-image: url(puzzle1.jpg);
+            background-size: 600px 600px;
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .tile:hover {
+            filter: brightness(1.1);
+            transform: scale(0.98);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* WINNER BUTTON - Improved Design */
+        #winnerBtn {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            padding: 25px 50px;
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            display: none;
+            z-index: 9999;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(245, 87, 108, 0.4),
+                0 0 0 4px rgba(255, 255, 255, 0.3);
+            transition:
+                left 0.12s linear,
+                top 0.12s linear,
+                width 0.05s linear,
+                height 0.05s linear;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 10px 40px rgba(245, 87, 108, 0.4),
+                    0 0 0 4px rgba(255, 255, 255, 0.3),
+                    0 0 0 0 rgba(245, 87, 108, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 10px 40px rgba(245, 87, 108, 0.4),
+                    0 0 0 4px rgba(255, 255, 255, 0.3),
+                    0 0 0 15px rgba(245, 87, 108, 0);
+            }
+        }
+
+        #winnerBtn:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 15px 50px rgba(245, 87, 108, 0.5),
+                0 0 0 4px rgba(255, 255, 255, 0.4);
+        }
+
+        /* AWARD SCREEN */
+        #awardScreen {
+            position: fixed;
+            inset: 0;
+            display: none;
+            justify-content: center;
+            align-items: center;
+
+            /* 🌌 Night sky gradient */
+            background: radial-gradient(circle at top,
+                    #1b2735 0%,
+                    #090a0f 60%,
+                    #000000 100%);
+
+            z-index: 99999;
+            animation: fadeIn 0.5s ease;
+        }
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .content {
+            text-align: center;
+            animation: slideUp 0.6s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content .trophy img {
+            max-width: 180px;
+            animation: trophyBounce 2s infinite;
+            filter: drop-shadow(0 10px 30px rgba(255, 200, 0, 0.5));
+        }
+
+        @keyframes trophyBounce {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-30px) scale(1.1);
+            }
+        }
+
+        .content .text h1 {
+            font-size: 6rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow:
+                0 0 20px rgba(255, 255, 255, 0.6),
+                0 0 40px rgba(0, 200, 255, 0.6),
+                0 0 80px rgba(0, 200, 255, 0.4);
+        }
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .content .text p {
+            font-size: 1.8rem;
+            color: #666;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        #developerPra {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            z-index: 1;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Move counter and timer styling */
+        .game-info {
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            position: relative;
+        }
+
+        #winTime {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 15px;
+            color: #00eaff;
+            text-shadow: 0 0 15px rgba(0, 234, 255, 0.8);
+        }
+
+        #trickyBtn {
+            min-width: 120px;
+            min-height: 50px;
+
+            max-width: 260px;
+            /* 👈 isse bada kabhi nahi hoga */
+            max-height: 90px;
+
+            transition: all 0.15s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- <h1>Sliding Puzzle Challenge</h1> -->
+
+    <div class="bevelBox">
+        <div id="puzzle"></div>
+    </div>
+
+    <div class="game-info">
+        <span>✨ Slide the tiles to complete the puzzle! ✨</span>
+    </div>
+
+    <button id="winnerBtn">🏆Click Me</button>
+
+    <!-- AWARD SCREEN -->
+    <div id="awardScreen">
+        <div class="content">
+            <div class="trophy">
+                <img src="https://i.ibb.co/kVZ3CN6/trophy.png" alt="Trophy">
+            </div>
+            <div class="text">
+                <h1>WINNER!</h1>
+                <p id="winTime"></p>
+                <p>🎉 You solved the puzzle! 🎉</p>
+            </div>
+
+        </div>
+    </div>
+
+    <h3 id="developerPra">#Localguest</h3>
+
+    <script>
+        
+        let lastPos = { x: 0, y: 0 };
+        let lastZone = -1;
+
+        const MIN_DISTANCE = 500; // increase = harder
+
+
+        const ZONES = [
+            { x: 0.15, y: 0.15 },
+            { x: 0.5, y: 0.15 },
+            { x: 0.85, y: 0.15 },
+
+            { x: 0.15, y: 0.5 },
+            { x: 0.5, y: 0.5 },
+            { x: 0.85, y: 0.5 },
+
+            { x: 0.15, y: 0.85 },
+            { x: 0.5, y: 0.85 },
+            { x: 0.85, y: 0.85 },
+        ];
+
+        function getSmartPosition(btn) {
+            const bw = btn.offsetWidth;
+            const bh = btn.offsetHeight;
+
+            let zoneIndex, x, y, dist;
+            let tries = 0;
+
+            do {
+                zoneIndex = Math.floor(Math.random() * ZONES.length);
+
+                // ❌ same or adjacent zone blocked
+                if (
+                    zoneIndex === lastZone ||
+                    Math.abs(zoneIndex - lastZone) === 1
+                ) continue;
+
+                x =
+                    ZONES[zoneIndex].x * window.innerWidth +
+                    (Math.random() * 80 - 40);
+
+                y =
+                    ZONES[zoneIndex].y * window.innerHeight +
+                    (Math.random() * 80 - 40);
+
+                // keep inside screen
+                x = Math.max(20, Math.min(x, window.innerWidth - bw - 20));
+                y = Math.max(20, Math.min(y, window.innerHeight - bh - 20));
+
+                dist = Math.hypot(x - lastPos.x, y - lastPos.y);
+                tries++;
+            } while (dist < MIN_DISTANCE && tries < 25);
+
+            lastZone = zoneIndex;
+            lastPos = { x, y };
+
+            return { x, y };
+        }
+
+        function moveButton() {
+            const pos = getSmartPosition(btn);
+            btn.style.left = pos.x + "px";
+            btn.style.top = pos.y + "px";
+        }
+
+
+        function randomSize() {
+            const width = Math.floor(Math.random() * 80) + 140; // 140–220
+            const height = Math.floor(Math.random() * 30) + 50; // 50–80
+
+            btn.style.width = width + "px";
+            btn.style.height = height + "px";
+        }
+
+
+
+        /* ---------- PUZZLE LOGIC ---------- */
+        let emptyRow = 2, emptyCol = 2;
+        const puzzle = document.getElementById("puzzle");
+        let isShuffling = false;
+
+        for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+                if (i == 2 && j == 2) continue;
+                const t = document.createElement("div");
+                t.className = "tile";
+                t.style.left = j * 200 + "px";
+                t.style.top = i * 200 + "px";
+                t.style.backgroundPosition = `${-j * 200}px ${-i * 200}px`;
+                t.dataset.r = i;
+                t.dataset.c = j;
+                t.onclick = () => move(t);
+                puzzle.appendChild(t);
+            }
+        }
+
+        function move(tile) {
+            let r = +tile.dataset.r, c = +tile.dataset.c;
+            if (Math.abs(emptyRow - r) + Math.abs(emptyCol - c) == 1) {
+                tile.style.left = emptyCol * 200 + "px";
+                tile.style.top = emptyRow * 200 + "px";
+                tile.dataset.r = emptyRow;
+                tile.dataset.c = emptyCol;
+                emptyRow = r;
+                emptyCol = c;
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            if (isShuffling) return;
+
+            const tiles = document.querySelectorAll(".tile");
+            let win = true;
+
+            tiles.forEach(t => {
+                const bg = t.style.backgroundPosition.split(" ");
+                const correctCol = -parseInt(bg[0]) / 200;
+                const correctRow = -parseInt(bg[1]) / 200;
+
+                if (+t.dataset.r !== correctRow || +t.dataset.c !== correctCol) {
+                    win = false;
+                }
+            });
+
+            if (win) {
+                showWinnerBtn();
+            }
+        }
+
+        /* ---------- EVIL BUTTON ---------- */
+        const btn = document.getElementById("winnerBtn");
+
+        function showWinnerBtn() {
+            document.querySelector(".bevelBox").style.display = "none";
+            document.querySelector(".game-info").style.display = "none";
+            btn.style.display = "block";
+            btn.style.left = "50%";
+            btn.style.top = "50%";
+            btn.style.transform = "translate(-50%, -50%)";
+        }
+
+        btn.addEventListener("mouseenter", () => {
+            // RANDOM SIZE (NO LIMIT)
+            const w = Math.random() * window.innerWidth * 0.8 + 100;
+            const h = Math.random() * window.innerHeight * 0.4 + 60;
+
+            btn.style.width = w + "px";
+            btn.style.height = h + "px";
+
+            const padding = 10;
+            const maxX = Math.max(0, window.innerWidth - w - padding);
+            const maxY = Math.max(0, window.innerHeight - h - padding);
+
+            btn.style.left = Math.random() * maxX + "px";
+            btn.style.top = Math.random() * maxY + "px";
+            btn.style.transform = "none";
+        });
+
+
+        /* ---------- CLICK SUCCESS ---------- */
+        btn.onclick = () => {
+            btn.style.display = "none";
+            document.getElementById("awardScreen").style.display = "flex";
+
+            // 🇮🇳 Indian Time with milliseconds
+            const now = new Date();
+            const istTime = new Intl.DateTimeFormat("en-IN", {
+                timeZone: "Asia/Kolkata",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                fractionalSecondDigits: 3
+            }).format(now);
+
+            document.getElementById("winTime").innerText =
+                `⏱️ Click Time (IST): ${istTime}`;
+
+            startFireworks();
+        };
+
+
+        /* ---------- FIREWORKS CELEBRATION ---------- */
+        function startFireworks() {
+            const canvas = document.createElement("canvas");
+            canvas.id = "fireworks-canvas";
+
+            canvas.style.cssText =
+                "position:absolute;inset:0;pointer-events:none;z-index:1";
+
+            const award = document.getElementById("awardScreen");
+            award.appendChild(canvas);
+
+            const ctx = canvas.getContext("2d");
+            canvas.width = award.clientWidth;
+            canvas.height = award.clientHeight;
+
+            const particles = [];
+            const fireworks = [];
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff1493'];
+
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    this.velocity = {
+                        x: (Math.random() - 0.5) * 8,
+                        y: (Math.random() - 0.5) * 8
+                    };
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.015 + 0.015;
+                    this.size = Math.random() * 3 + 2;
+                }
+
+                update() {
+                    this.velocity.y += 0.1;
+                    this.x += this.velocity.x;
+                    this.y += this.velocity.y;
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            class Firework {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.targetY = Math.random() * canvas.height * 0.4 + canvas.height * 0.1;
+                    this.velocity = -8;
+                    this.exploded = false;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+
+                update() {
+                    if (!this.exploded) {
+                        this.y += this.velocity;
+                        if (this.y <= this.targetY) {
+                            this.explode();
+                        }
+                    }
+                }
+
+                explode() {
+                    this.exploded = true;
+                    const particleCount = 80;
+                    for (let i = 0; i < particleCount; i++) {
+                        particles.push(new Particle(this.x, this.y, this.color));
+                    }
+                }
+
+                draw() {
+                    if (!this.exploded) {
+                        ctx.save();
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Launch new fireworks randomly
+                if (Math.random() < 0.08) {
+                    fireworks.push(new Firework(
+                        Math.random() * canvas.width,
+                        canvas.height
+                    ));
+                }
+
+                // Update and draw fireworks
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    fireworks[i].update();
+                    fireworks[i].draw();
+                    if (fireworks[i].exploded) {
+                        fireworks.splice(i, 1);
+                    }
+                }
+
+                // Update and draw particles
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if (particles[i].alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        /* ---------- SHUFFLE PUZZLE ---------- */
+        function shufflePuzzle(times = 120) {
+            isShuffling = true;
+            const tiles = document.querySelectorAll(".tile");
+
+            for (let k = 0; k < times; k++) {
+                let movable = [];
+
+                tiles.forEach(tile => {
+                    const r = +tile.dataset.r;
+                    const c = +tile.dataset.c;
+                    if (Math.abs(emptyRow - r) + Math.abs(emptyCol - c) === 1) {
+                        movable.push(tile);
+                    }
+                });
+
+                const randomTile = movable[Math.floor(Math.random() * movable.length)];
+                randomTile.onclick();
+            }
+
+            isShuffling = false;
+        }
+
+        window.onload = () => {
+            shufflePuzzle(120);
+        };
+    </script>
+
+</body>
+
+</html>
